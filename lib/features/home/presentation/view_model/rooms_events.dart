@@ -16,3 +16,4 @@ class SelectCategoryEvent extends RoomsEvents{
   final CategoryEntity category;
   SelectCategoryEvent(this.category);
 }
+class LogoutEvent extends RoomsEvents {}

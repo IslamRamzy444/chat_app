@@ -124,7 +124,7 @@ void main() {
     expect(find.text(AppLocalizations.of(context)!.chat_app), findsOneWidget);
     expect(find.byType(GridView), findsOneWidget);
     expect(find.byType(RoomItem), findsNWidgets(4));
-    expect(find.byType(Icon), findsNWidgets(5));
+    expect(find.byType(Icon), findsNWidgets(6));
     expect(find.text(dummyRooms[0].name), findsOneWidget);
     expect(find.text(dummyRooms[1].name), findsOneWidget);
     expect(find.text(dummyRooms[2].name), findsOneWidget);
@@ -138,6 +138,7 @@ void main() {
     expect(find.byIcon(Icons.computer), findsOneWidget);
     expect(find.byIcon(Icons.restaurant), findsOneWidget);
     expect(find.byIcon(Icons.add), findsOneWidget);
+    expect(find.byIcon(Icons.logout_rounded), findsOneWidget);
   },);
   testWidgets('home screen navigating to create room screen', (WidgetTester tester) async{
     when(mockRoomsViewModel.stream).thenAnswer((_) => Stream.value(RoomsStates(roomsState: BaseState<List<RoomEntity>>(

@@ -38,4 +38,14 @@ class UserRepoImpl implements UserRepoContract{
       return ErrorResponse<UserEntity>(error: Exception(e.toString()));
     }
   }
+
+  @override
+  Future<BaseResponse<void>> logout() async{
+    try {
+      await _auth.signOut();
+      return SuccessResponse<void>(data: null);
+    } catch (e) {
+      return ErrorResponse<void>(error: Exception(e.toString()));
+    }
+  }
 }

@@ -1,5 +1,6 @@
 import 'package:chat_app/config/base_response/base_response.dart';
 import 'package:chat_app/config/base_state/base_state.dart';
+import 'package:chat_app/features/chat/domain/use_cases/logout_use_case.dart';
 import 'package:chat_app/features/home/domain/entities/room_entity.dart';
 import 'package:chat_app/features/home/domain/use_cases/create_room_use_case.dart';
 import 'package:chat_app/features/home/domain/use_cases/get_rooms_use_case.dart';
@@ -11,10 +12,11 @@ import 'package:injectable/injectable.dart';
 class RoomsViewModel extends Cubit<RoomsStates> {
   final GetRoomsUseCase _getRoomsUseCase;
   final CreateRoomUseCase _createRoomUseCase;
-
+  final LogoutUseCase _logoutUseCase;
   RoomsViewModel(
     this._getRoomsUseCase,
     this._createRoomUseCase,
+    this._logoutUseCase
   ) : super(RoomsStates());
 
   void doIntent(RoomsEvents event) {
@@ -25,6 +27,8 @@ class RoomsViewModel extends Cubit<RoomsStates> {
         _createRoom(event);
       case SelectCategoryEvent():
         _selectCategoryEvent(event);
+      case LogoutEvent():
+        _logout();
     }
   }
 
@@ -90,5 +94,13 @@ class RoomsViewModel extends Cubit<RoomsStates> {
     emit(state.copyWith(
       selectedCategory: event.category,
     ));
+  }
+  Future<void> _logout() async {
+    final res = await _logoutUseCase.call();
+    if (res is SuccessResponse<void>) {
+      emit(state.copyWith(logoutSucceeded: true));   
+    } else if (res is ErrorResponse<void>) {
+      emit(state.copyWith(logoutError: res.error.toString()));
+    }
   }
 }

@@ -1,3 +1,4 @@
+import 'package:chat_app/app/presentation/views/screens/splash_screen.dart';
 import 'package:chat_app/core/routes/app_routes.dart';
 import 'package:chat_app/features/auth/login/presentation/views/screens/login_screen.dart';
 import 'package:chat_app/features/auth/register/presentation/views/screens/register_screen.dart';
@@ -18,7 +19,9 @@ class RouteGenerator {
       case AppRoutes.createRoom:
         return MaterialPageRoute(builder: (context) => const CreateRoomScreen(),);
       case AppRoutes.chat:
-        return MaterialPageRoute(builder: (context) => const ChatScreen(),settings: settings);  
+        return MaterialPageRoute(builder: (context) => const ChatScreen(),settings: settings);
+      case AppRoutes.splash:
+        return MaterialPageRoute(builder: (context) => const SplashScreen(),);  
        default:
         return unDefinedRoute();
     }
