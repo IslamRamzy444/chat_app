@@ -4,4 +4,5 @@ abstract class AppRoutes {
   static const String home='/home';
   static const String createRoom='/create_room';
   static const String chat='/chat';
+  static const String splash='/splash';
 }

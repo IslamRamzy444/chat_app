@@ -6,16 +6,22 @@ class RoomsStates {
   BaseState<List<RoomEntity>>? roomsState;
   BaseState<RoomEntity>? createRoomState;
   CategoryEntity? selectedCategory;
-  RoomsStates({this.roomsState,this.createRoomState,this.selectedCategory}); 
+  final bool logoutSucceeded;              
+  final String? logoutError;  
+  RoomsStates({this.roomsState,this.createRoomState,this.selectedCategory,this.logoutSucceeded=false,this.logoutError}); 
   RoomsStates copyWith({
     BaseState<List<RoomEntity>>? roomsState,
     BaseState<RoomEntity>? createRoomState,
-    CategoryEntity? selectedCategory
+    CategoryEntity? selectedCategory,
+    bool? logoutSucceeded,
+    String? logoutError
   }){
     return RoomsStates(
       roomsState: roomsState ?? this.roomsState,
       createRoomState: createRoomState ?? this.createRoomState,
-      selectedCategory: selectedCategory ?? this.selectedCategory
+      selectedCategory: selectedCategory ?? this.selectedCategory,
+      logoutSucceeded: logoutSucceeded ?? this.logoutSucceeded,
+      logoutError: logoutError ?? this.logoutError,
     );
   }
 }
