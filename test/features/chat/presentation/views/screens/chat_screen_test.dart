@@ -8,6 +8,7 @@ import 'package:chat_app/features/chat/presentation/view_model/chat_events.dart'
 import 'package:chat_app/features/chat/presentation/view_model/chat_states.dart';
 import 'package:chat_app/features/chat/presentation/view_model/chat_view_model.dart';
 import 'package:chat_app/features/chat/presentation/views/screens/chat_screen.dart';
+import 'package:chat_app/features/chat/presentation/views/widgets/date_header.dart';
 import 'package:chat_app/features/chat/presentation/views/widgets/message_bubble.dart';
 import 'package:chat_app/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -189,6 +190,104 @@ void main() {
     await pumpChatScreen(tester);
 
     expect(find.byType(MessageBubble), findsNWidgets(messages.length));
+  });
+
+  group('date headers', () {
+    MessageEntity msg(String content, DateTime dateTime) => MessageEntity(
+      content: content,
+      senderId: 'u1',
+      senderName: 'Alice',
+      dateTime: dateTime,
+      roomId: 'r1',
+    );
+
+    void stubMessages(List<MessageEntity> messages) {
+      when(mockChatViewModel.state).thenReturn(
+        ChatStates(
+          currentUserState: BaseState<UserEntity>(
+            isLoading: false,
+            data: UserEntity(id: 'u1', email: 'a@a.com', name: 'Alice'),
+          ),
+          messagesState: BaseState<List<MessageEntity>>(
+            isLoading: false,
+            data: messages,
+          ),
+        ),
+      );
+    }
+
+    void useTallScreen(WidgetTester tester) {
+      tester.view.physicalSize = const Size(800, 1600);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+    }
+
+    testWidgets('shows a single header for messages sent on the same day', (
+      tester,
+    ) async {
+      useTallScreen(tester);
+      // The list is ordered newest first, as returned by the data source.
+      stubMessages([
+        msg('second', DateTime(2026, 9, 27, 18, 0)),
+        msg('first', DateTime(2026, 9, 27, 10, 0)),
+      ]);
+
+      await pumpChatScreen(tester);
+
+      expect(find.byType(DateHeader), findsOneWidget);
+      expect(find.text('27 September 2026'), findsOneWidget);
+      expect(find.byType(MessageBubble), findsNWidgets(2));
+    });
+
+    testWidgets('shows a header for each day above that day\'s first message', (
+      tester,
+    ) async {
+      useTallScreen(tester);
+      stubMessages([
+        msg('third', DateTime(2026, 9, 28, 9, 0)),
+        msg('second', DateTime(2026, 9, 27, 22, 0)),
+        msg('first', DateTime(2026, 9, 27, 8, 0)),
+      ]);
+
+      await pumpChatScreen(tester);
+
+      expect(find.byType(DateHeader), findsNWidgets(2));
+
+      double top(Finder finder) => tester.getTopLeft(finder).dy;
+      final header27 = top(find.text('27 September 2026'));
+      final header28 = top(find.text('28 September 2026'));
+
+      // Top to bottom: header27, first, second, header28, third.
+      expect(header27, lessThan(top(find.text('first'))));
+      expect(top(find.text('first')), lessThan(top(find.text('second'))));
+      expect(top(find.text('second')), lessThan(header28));
+      expect(header28, lessThan(top(find.text('third'))));
+    });
+
+    testWidgets('labels today\'s and yesterday\'s messages accordingly', (
+      tester,
+    ) async {
+      useTallScreen(tester);
+      final now = DateTime.now();
+      stubMessages([
+        msg('today msg', DateTime(now.year, now.month, now.day, 12)),
+        msg('yesterday msg', DateTime(now.year, now.month, now.day - 1, 12)),
+      ]);
+
+      await pumpChatScreen(tester);
+      final l10n = AppLocalizations.of(tester.element(find.byType(ChatScreen)))!;
+
+      expect(find.text(l10n.today), findsOneWidget);
+      expect(find.text(l10n.yesterday), findsOneWidget);
+    });
+
+    testWidgets('shows no header when there are no messages', (tester) async {
+      stubMessages(const []);
+
+      await pumpChatScreen(tester);
+
+      expect(find.byType(DateHeader), findsNothing);
+    });
   });
   testWidgets('typing in the field dispatches UpdateMessageTextEvent', (
     tester,

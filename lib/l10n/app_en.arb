@@ -46,5 +46,7 @@
     "room_success":"Room Created Successfully",
     "no_messages":"No messages sent yet",
     "type_message":"Type message",
-    "send":"Send"
+    "send":"Send",
+    "today":"Today",
+    "yesterday":"Yesterday"
 }

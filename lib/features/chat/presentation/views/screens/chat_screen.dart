@@ -1,8 +1,10 @@
 import 'package:chat_app/config/di/di.dart';
 import 'package:chat_app/core/resources/app_colors.dart';
+import 'package:chat_app/core/utils/date_utils.dart';
 import 'package:chat_app/features/chat/presentation/view_model/chat_events.dart';
 import 'package:chat_app/features/chat/presentation/view_model/chat_states.dart';
 import 'package:chat_app/features/chat/presentation/view_model/chat_view_model.dart';
+import 'package:chat_app/features/chat/presentation/views/widgets/date_header.dart';
 import 'package:chat_app/features/chat/presentation/views/widgets/message_bubble.dart';
 import 'package:chat_app/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -66,9 +68,22 @@ class _ChatScreenState extends State<ChatScreen> {
                     padding: EdgeInsets.symmetric(horizontal: 0.04*width,vertical: 0.01*height),
                     itemBuilder: (context, index) {
                       final message = messages[index];
-                      return MessageBubble(
-                        message: message, 
-                        isSentByMe: message.senderId == currentUser?.id
+                      // List is reversed (newest first), so the previous
+                      // message in time is the next item in the list.
+                      final isFirstOfDay = index == messages.length - 1 ||
+                          !AppDateUtils.isSameDay(message.dateTime, messages[index + 1].dateTime);
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          if (isFirstOfDay) ...[
+                            DateHeader(date: message.dateTime),
+                            SizedBox(height: 0.015*height,),
+                          ],
+                          MessageBubble(
+                            message: message, 
+                            isSentByMe: message.senderId == currentUser?.id
+                          ),
+                        ],
                       );
                     }, 
                     separatorBuilder: (context, index) {
